@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>calendario de adviento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Mystery+Quest&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css?v=12">
+<link rel="stylesheet" href="premio.css?v=12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#174C38">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+
+<!-- Filtros y lápices que dan el aspecto "dibujado a mano" -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="mano" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4"/>
+    <feDisplacementMap in="SourceGraphic" scale="3.5"/>
+  </filter>
+  <filter id="crayon" x="-15%" y="-15%" width="130%" height="130%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="9" result="onda"/>
+    <feDisplacementMap in="SourceGraphic" in2="onda" scale="3.2" result="torcido"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="2" result="ruido"/>
+    <feColorMatrix in="ruido" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.6 3.05" result="grano"/>
+    <feComposite in="torcido" in2="grano" operator="in"/>
+  </filter>
+  <defs>
+    <pattern id="lapizAmarillo" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <rect width="7" height="7" fill="#F8E5AC"/><path d="M0 2H7M0 5.5H4" stroke="#EBC966" stroke-width="2.2"/>
+    </pattern>
+    <pattern id="lapizVacio" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)">
+      <rect width="8" height="8" fill="#FBFBF4"/><path d="M0 3H8" stroke="#C4D7BC" stroke-width="1.8"/>
+    </pattern>
+    <pattern id="lapizVerde" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(52)">
+      <rect width="7" height="7" fill="#A8C6A0"/><path d="M0 2H7M0 5.5H5" stroke="#6F9676" stroke-width="2"/>
+    </pattern>
+  </defs>
+</svg>
+
+<section id="puerta">
+  <form id="formClave" class="tarjeta" autocomplete="off">
+    <h1>calendario de adviento</h1>
+    <p>para <span class="nombre"></span></p>
+    <label for="clave">escribe la palabra secreta</label>
+    <span class="campo"><input id="clave" type="password" autofocus></span>
+    <button type="submit">abrir &#8594;</button>
+    <p id="error" role="alert"></p>
+  </form>
+</section>
+
+<main id="calendario" hidden>
+  <header>
+    <h1>calendario de adviento</h1>
+    <p>una ventanita cada día hasta navidad, <span class="nombre"></span></p>
+  </header>
+
+  <div id="escena">
+    <div id="escala">
+      <div id="casa"></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="controles">
+      <button type="button" id="izq" aria-label="girar a la izquierda">&#8592;</button>
+      <button type="button" id="abrirCasa">abrir la casita &#8594;</button>
+      <button type="button" id="der" aria-label="girar a la derecha">&#8594;</button>
+    </div>
+    <p id="estado"></p>
+    <small>arrastra la casita para girarla</small>
+  </footer>
+</main>
+
+<div id="aviso" role="status"></div>
+
+<dialog id="regalo" aria-label="regalo">
+  <button type="button" id="cerrar">cerrar x</button>
+  <div id="centro"></div>
+  <div id="capa"></div>
+</dialog>
+
+<script src="contenido.js?v=12"></script>
+<script src="dibujo.js?v=12"></script>
+<script src="premio.js?v=12"></script>
+<script src="app.js?v=12"></script>
+<script src="pwa.js?v=12"></script>
+</body>
+</html>

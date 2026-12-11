@@ -1,0 +1,136 @@
+:root {
+  --bosque: #174C38;
+  --musgo: #4F795D;
+  --salvia: #A8C6A0;
+  --crema: #E9E9D5;
+  --amarillo: #F4D98B;
+  --papel: #FBFBF4;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: "Gaegu", "Comic Sans MS", cursive;
+  color: var(--bosque);
+  background-color: var(--crema);
+  font-size: 20px;
+  overflow-x: hidden;
+}
+h1 {
+  font-family: "Mystery Quest", "Gaegu", cursive;
+  font-weight: 400;
+  font-size: clamp(30px, 6vw, 50px);
+  margin: 0;
+  line-height: 1.1;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px dashed var(--bosque); outline-offset: 4px; }
+.enmarcado { isolation: isolate; }
+.boceto { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; overflow: visible; pointer-events: none; }
+.boceto path { filter: none; }
+.boceto path + path, .premio > .boceto { filter: url(#crayon); }
+header, footer, .tarjeta { text-align: center; }
+
+/* texto con rayita ondulada, como un enlace escrito a mano */
+.tarjeta button, #abrirCasa, .boton {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='7'%3E%3Cpath d='M0 4Q4 0 8 4T16 4' fill='none' stroke='%23174C38' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x bottom;
+  border: 0; padding: 4px 4px 9px; font-weight: 700; font-size: 24px; letter-spacing: 1px;
+}
+
+/* ---------- palabra secreta ---------- */
+#puerta { min-height: 100%; display: grid; place-items: center; padding: 20px; }
+.tarjeta { position: relative; padding: 34px 30px 20px; width: min(440px, 100%); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.tarjeta p { margin: 0; }
+.tarjeta label { margin-top: 12px; }
+.campo { display: block; position: relative; width: 100%; }
+input { font: inherit; text-align: center; color: var(--bosque); width: 100%; padding: 12px; background: none; border: 0; }
+#error { min-height: 24px; color: #8a4b12; }
+.temblar { animation: temblar .4s; }
+@keyframes temblar { 25% { translate: -9px 0; } 50% { translate: 8px 0; } 75% { translate: -5px 0; } }
+
+/* ---------- página ---------- */
+#calendario { width: 100%; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 14px; gap: 8px; }
+h1, header p, footer p, footer small { text-shadow: 0 0 6px var(--crema), 0 0 6px var(--crema), 0 0 10px var(--crema), 0 0 14px var(--crema); }
+header, footer { padding: 4px; }
+header p { margin: 4px 0 0; color: var(--musgo); letter-spacing: 1px; }
+footer small { color: var(--musgo); font-size: 16px; }
+.controles { display: flex; align-items: center; justify-content: center; gap: 22px; }
+#izq, #der { background: none; border: 0; font-size: 34px; width: 44px; }
+#abrirCasa { min-width: 190px; }
+#estado { margin: 6px 0 0; }
+.abierto #izq, .abierto #der, .abierto footer small { display: none; }
+
+/* ---------- casita 3D ---------- */
+#escena { width: 100%; flex: 1; display: flex; justify-content: center; align-items: center; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; }
+#escena:active { cursor: grabbing; }
+#escala { flex: none; width: 420px; height: 590px; position: relative; perspective: 1500px; zoom: var(--zoom, 1); }
+#casa { position: absolute; left: 50%; top: 556px; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3,.8,.3,1); }
+#casa.arrastrando { transition: none; }
+
+.cara { position: absolute; transform-style: flat; backface-visibility: hidden; }
+.cara > svg.muro { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+
+.liston {
+  background-color: var(--papel);
+  background-image:
+    repeating-linear-gradient(1deg, rgba(79,121,93,.5) 0 5px, transparent 5px 11px),
+    repeating-linear-gradient(92deg, rgba(79,121,93,.5) 0 5px, transparent 5px 11px);
+  border: 2px solid var(--bosque); border-radius: 2px 5px 3px 4px;
+}
+.cara .liston { position: absolute; left: 0; right: 0; bottom: 16px; height: 22px; border-width: 2px 0; }
+
+.techo { position: absolute; left: 0; top: -132px; width: 214px; height: 264px; transform-origin: 0 132px; }
+.tejas { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.techo .liston { position: absolute; left: 3px; right: 3px; top: 119px; height: 26px; border-width: 2px 0; }
+
+.base { position: absolute; }
+
+.lazo { position: absolute; left: -55px; top: -550px; width: 110px; height: 75px; pointer-events: none; overflow: visible; }
+
+/* ---------- puertas e interior ---------- */
+.puertaCasa { position: absolute; top: -360px; width: 150px; height: 360px; transform-style: preserve-3d; transition: transform 1.2s cubic-bezier(.5,0,.2,1); }
+.puertaCasa.izquierda { left: -150px; transform-origin: 0 50%; transform: translateZ(113px) rotateY(0deg); }
+.puertaCasa.derecha { left: 0; transform-origin: 100% 50%; transform: translateZ(113px) rotateY(0deg); }
+.abierto .puertaCasa.izquierda { transform: translateZ(113px) rotateY(-172deg); }
+.abierto .puertaCasa.derecha { transform: translateZ(113px) rotateY(172deg); }
+.hoja { position: absolute; inset: 0; backface-visibility: hidden; }
+.hoja.afuera { cursor: pointer; transform: translateZ(1px); }
+.hoja.afuera svg { position: absolute; inset: 0; width: 150px; height: 360px; overflow: visible; }
+.hoja.afuera .liston { position: absolute; left: 0; right: 0; bottom: 16px; height: 22px; border-width: 2px 0; }
+.hoja.adentro { transform: rotateY(180deg) translateZ(1px); }
+.interior.centro { position: absolute; left: 0; top: 130px; width: 300px; height: 360px; }
+.hoja.adentro, .interior.centro { background: var(--salvia); border: 4px solid var(--bosque); border-radius: 4px; }
+/* los casilleros se miden desde el borde exterior del panel */
+.interior.centro .casillero, .hoja.adentro .casillero { translate: -4px -4px; }
+.casillero { position: absolute; border: 2px solid var(--bosque); border-radius: 7px 5px 8px 4px; box-shadow: inset 0 4px 0 rgba(0,0,0,.14); }
+.adorno { display: grid; place-items: center; font-size: 24px; font-weight: 700; letter-spacing: 3px; }
+.adorno.vertical { writing-mode: vertical-rl; }
+
+/* ---------- ventanitas ---------- */
+.ventana { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); padding: 0; border: 0; background: none; }
+.ventana svg { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ventana .forma { stroke: var(--bosque); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.ventana .marco { fill: none; stroke: var(--papel); stroke-width: 1.5; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
+.ventana .num { position: absolute; left: 50%; translate: -50% -50%; font-size: 28px; font-weight: 700; pointer-events: none; }
+.ventana:hover { scale: 1.08; }
+.ventana.cerrada .forma { fill: var(--salvia); }
+.ventana.cerrada .num { color: var(--bosque); opacity: .9; }
+.ventana.lista .forma { fill: var(--salvia); }
+.ventana.toca .forma { fill: var(--amarillo); }
+.ventana.toca { filter: drop-shadow(0 0 7px #ffd65c); animation: latir 1.4s ease-in-out infinite; }
+.ventana.abierta .forma { fill: var(--bosque); stroke: var(--amarillo); }
+.ventana.abierta .num { color: var(--amarillo); }
+.ventana.temblar { animation: temblar .4s; }
+@keyframes latir { 50% { scale: 1.1; filter: drop-shadow(0 0 14px #ffcf33) drop-shadow(0 0 5px #fff3c4); } }
+
+/* ---------- avisos ---------- */
+#aviso { position: fixed; left: 50%; bottom: 130px; translate: -50% 0; background: var(--papel); border: 2px solid var(--bosque); padding: 8px 20px; border-radius: 225px 15px 225px 15px / 15px 225px 15px 255px; opacity: 0; pointer-events: none; transition: opacity .25s; text-align: center; width: max-content; max-width: 90vw; z-index: 5; }
+#aviso.ver { opacity: 1; }
+
+.copo { position: fixed; top: -40px; opacity: .6; pointer-events: none; animation: caer linear infinite; z-index: -1; }
+.copo svg { width: 100%; display: block; }
+@keyframes caer { to { transform: translateY(110vh) rotate(260deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { animation: none !important; transition: none !important; }
+}
