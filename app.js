@@ -96,6 +96,7 @@ const disponible = (dia) => PRUEBA || new Date() >= fechaDe(dia);
 const textoFecha = (f) => f.toLocaleDateString("es", { day: "numeric", month: "long" });
 
 const abiertas = new Set(leer("abiertas", []));
+const extrasVistos = new Set(leer("extrasVistos", []));
 
 /* ---------- casita ---------- */
 const casa = $("#casa");
@@ -237,7 +238,9 @@ function pintar() {
   for (const b of document.querySelectorAll(".ventana")) b.classList.toggle("toca", +b.dataset.dia === toca);
   for (const b of document.querySelectorAll("button.adorno")) {
     const { desdeDia } = EXTRAS[b.dataset.extra];
-    b.classList.toggle("cerrada", !!desdeDia && !disponible(desdeDia));
+    const libre = !desdeDia || disponible(desdeDia);
+    b.classList.toggle("cerrada", !libre);
+    b.classList.toggle("toca", libre && !extrasVistos.has(b.dataset.extra)); // brilla hasta que la abre
   }
   const listas = VENTANAS.filter((v) => disponible(v.dia) && !abiertas.has(v.dia)).length;
   $("#estado").textContent =
@@ -277,6 +280,8 @@ function abrirExtra(boton, id, texto) {
   const { desdeDia } = EXTRAS[id];
   if (desdeDia && !disponible(desdeDia)) return negar(boton, desdeDia);
   mostrarExtra(id, texto);
+  extrasVistos.add(id);
+  guardar("extrasVistos", [...extrasVistos]);
   pintar();
 }
 

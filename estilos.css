@@ -117,6 +117,8 @@ footer small { color: var(--musgo); font-size: 16px; }
 .ventana.cerrada .num { color: var(--bosque); opacity: .9; }
 .ventana.lista .forma { fill: var(--salvia); }
 .ventana.toca .forma { fill: var(--amarillo); }
+.adorno.cerrada { opacity: .65; }
+.adorno.toca { filter: drop-shadow(0 0 7px #ffd65c); animation: latir 1.4s ease-in-out infinite; }
 .ventana.toca { filter: drop-shadow(0 0 7px #ffd65c); animation: latir 1.4s ease-in-out infinite; }
 .ventana.abierta .forma { fill: var(--bosque); stroke: var(--amarillo); }
 .ventana.abierta .num { color: var(--amarillo); }
