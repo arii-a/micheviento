@@ -213,8 +213,7 @@ function crearCasa() {
     const lazo = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     lazo.setAttribute("class", "lazo");
     lazo.setAttribute("viewBox", "0 0 110 75");
-    lazo.style.transform = `rotateY(${z > 0 ? 0 : 180}deg) translateZ(145px)`;
-    lazo.style.backfaceVisibility = "hidden";
+    lazo.dataset.z = z;
     lazo.innerHTML = `<g filter="url(#crayon)" fill="url(#lapizAmarillo)" stroke="#174C38" stroke-width="3" stroke-linejoin="round">
       <path d="M55 40C35 8 4 12 10 32C15 49 40 45 55 40Z"/><path d="M55 40C75 8 106 12 100 32C95 49 70 45 55 40Z"/>
       <path d="M53 42L32 72L44 68L50 74L58 43Z"/><path d="M57 42L78 70L66 68L62 74L53 43Z"/><circle cx="55" cy="40" r="7"/></g>`;
@@ -319,6 +318,8 @@ function girar() {
   casa.style.transform = casaAbierta
     ? `translateZ(-110px) rotateX(0deg) rotateY(${giro}deg)`
     : `translateZ(-130px) rotateX(-11deg) rotateY(${giro}deg)`;
+  // el moño siempre mira de frente, así no desaparece de costado
+  casa.querySelectorAll(".lazo").forEach((l) => (l.style.transform = `translateZ(${l.dataset.z}px) rotateY(${-giro}deg)`));
   iluminar(giro);
 }
 
