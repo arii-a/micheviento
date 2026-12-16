@@ -128,7 +128,7 @@ function crearCara(nombre) {
        ${volumen}
        <g filter="url(#crayon)" stroke="#174C38" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
          <path d="${contorno}" fill="none"/><path d="${segunda}" fill="none" stroke-width="1.5"/>${deco}
-       </g></svg>` + (nombre === "frente" ? "" : '<div class="liston"></div>');
+       </g></svg>`;
   return cara;
 }
 
@@ -166,8 +166,30 @@ function crearPuerta(lado) {
          <path fill="none" stroke="#6F9676" d="${izq ? "M15 17Q80 12 137 16Q133 160 136 299Q70 303 14 298Q18 150 15 17Z" : "M13 16Q70 20 135 15Q139 150 134 300Q80 296 14 301Q10 160 13 16Z"}"/>
          ${corona}
          <circle cx="${izq ? 134 : 16}" cy="236" r="8" fill="url(#lapizAmarillo)"/>
-       </g></svg><div class="liston"></div>`;
+       </g></svg>`;
   return { puerta, adentro: crearBloque("hoja adentro interior", {}, puerta) };
+}
+
+// cada parte se hace con muchas capas apiladas para que tenga grosor de verdad
+function crearLazo(z) {
+  const lazo = document.createElement("div");
+  lazo.className = "lazo";
+  lazo.style.transform = `translate3d(0px, -508px, ${z}px)`;
+  const parte = (formas, giro, grosor, adelante = 0) => {
+    const g = crearBloque("lazoParte", { transform: `translateZ(${adelante}px) rotateY(${giro}deg)` }, lazo);
+    for (let k = -grosor; k <= grosor; k += 1.5) {
+      const tapa = Math.abs(k) > grosor - 1.5;
+      const escala = 1 - 0.13 * (k / grosor) ** 2; // bordes redondeados
+      g.insertAdjacentHTML("beforeend",
+        `<svg viewBox="-62 -40 124 80" style="transform: translateZ(${k}px) scale(${escala})"><path d="${formas}" fill="${tapa ? "url(#lapizAmarillo)" : "#D9AE45"}" ${tapa ? 'stroke="#174C38" stroke-width="3" stroke-linejoin="round"' : ""}/></svg>`);
+    }
+  };
+  parte("M0 0C-20 -32 -52 -30 -46 -8C-40 11 -13 6 0 0Z", -38, 9);
+  parte("M0 0C20 -32 52 -30 46 -8C40 11 13 6 0 0Z", 38, 9);
+  parte("M-2 1L-24 32L-12 28L-5 35L4 3Z", -20, 4, 4);
+  parte("M2 1L24 30L12 28L7 34L-4 3Z", 20, 4, 4);
+  parte("M0 -9C12 -9 12 9 0 9C-12 9 -12 -9 0 -9Z", 0, 13);
+  return lazo;
 }
 
 function crearCasa() {
@@ -208,17 +230,8 @@ function crearCasa() {
   casa.querySelectorAll(".base").forEach((b) =>
     enmarcar(b, parseInt(b.style.width), parseInt(b.style.height), { fondo: "#C9D9BD" }));
 
-  // lazo sobre el tejado, al frente y atrás
-  for (const z of [145, -145]) {
-    const lazo = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    lazo.setAttribute("class", "lazo");
-    lazo.setAttribute("viewBox", "0 0 110 75");
-    lazo.dataset.z = z;
-    lazo.innerHTML = `<g filter="url(#crayon)" fill="url(#lapizAmarillo)" stroke="#174C38" stroke-width="3" stroke-linejoin="round">
-      <path d="M55 40C35 8 4 12 10 32C15 49 40 45 55 40Z"/><path d="M55 40C75 8 106 12 100 32C95 49 70 45 55 40Z"/>
-      <path d="M53 42L32 72L44 68L50 74L58 43Z"/><path d="M57 42L78 70L66 68L62 74L53 43Z"/><circle cx="55" cy="40" r="7"/></g>`;
-    casa.appendChild(lazo);
-  }
+  // moño con volumen en cada punta del tejado
+  for (const z of [142, -142]) casa.appendChild(crearLazo(z));
 
   for (const [id, panel, caja, fondo, texto, vertical] of ADORNOS) {
     const b = crear("button", "casillero adorno" + (vertical ? " vertical" : ""), texto, paneles[panel]);
@@ -318,8 +331,6 @@ function girar() {
   casa.style.transform = casaAbierta
     ? `translateZ(-110px) rotateX(0deg) rotateY(${giro}deg)`
     : `translateZ(-130px) rotateX(-11deg) rotateY(${giro}deg)`;
-  // el moño siempre mira de frente, así no desaparece de costado
-  casa.querySelectorAll(".lazo").forEach((l) => (l.style.transform = `translateZ(${l.dataset.z}px) rotateY(${-giro}deg)`));
   iluminar(giro);
 }
 
