@@ -39,14 +39,6 @@ const ADORNOS = [
   ["brilla",   "derecha",   [8, 176, 134, 34],   "#F4D98B", "brilla"],
 ];
 
-const ALTO = 360, PICO = 130;
-const CARAS = {
-  frente:    { w: 300, h: ALTO + PICO, t: "translateZ(110px)" },
-  derecha:   { w: 220, h: ALTO,        t: "rotateY(90deg) translateZ(150px)" },
-  atras:     { w: 300, h: ALTO + PICO, t: "rotateY(180deg) translateZ(110px)" },
-  izquierda: { w: 220, h: ALTO,        t: "rotateY(-90deg) translateZ(150px)" },
-};
-
 const svgForma = (forma) =>
   `<svg viewBox="0 0 100 100" preserveAspectRatio="none" filter="url(#mano)">
      <path class="forma" d="${FORMAS[forma]}"/>
@@ -98,156 +90,35 @@ const textoFecha = (f) => f.toLocaleDateString("es", { day: "numeric", month: "l
 const abiertas = new Set(leer("abiertas", []));
 const extrasVistos = new Set(leer("extrasVistos", []));
 
-/* ---------- casita ---------- */
-const casa = $("#casa");
-
-function crearCara(nombre) {
-  const { w, h, t } = CARAS[nombre];
-  const cara = document.createElement("div");
-  cara.className = "cara " + nombre;
-  Object.assign(cara.style, { width: w + "px", height: h + "px", left: -w / 2 + "px", top: -h + "px", transform: t });
-  const gablete = h > ALTO;
-  const contorno = gablete ? `M2 ${PICO + 2}L150 3L298 ${PICO + 2}L297 ${h - 2}L3 ${h - 3}Z` : `M2 2L${w - 2} 3L${w - 3} ${h - 2}L3 ${h - 3}Z`;
-  // ventanitas pintadas, solo de adorno
-  const vidrio = (x, y, r) => `<g fill="url(#lapizAmarillo)"><circle cx="${x}" cy="${y}" r="${r}"/><path fill="none" d="M${x - r} ${y + 1}Q${x} ${y - 3} ${x + r} ${y}M${x + 1} ${y - r}Q${x - 3} ${y} ${x} ${y + r}"/></g>`;
-  const marco = (x, y) => `<g fill="url(#lapizVerde)"><path d="M${x} ${y + 90}V${y + 30}Q${x + 30} ${y - 12} ${x + 60} ${y + 30}V${y + 90}Z"/><path fill="none" d="M${x + 30} ${y + 10}V${y + 90}M${x} ${y + 55}H${x + 60}"/></g>`;
-  const deco =
-    nombre === "frente" ? vidrio(150, 88, 30) :
-    nombre === "atras" ? vidrio(150, 88, 30) + marco(45, 200) + marco(195, 200) :
-    marco(80, 110);
-  const segunda = gablete ? `M5 ${PICO + 6}Q70 66 151 7Q232 70 295 ${PICO}L294 ${h - 6}Q150 ${h - 1} 7 ${h - 5}Z` : `M6 5Q${w / 2} 1 ${w - 5} 6L${w - 6} ${h - 5}Q${w / 2} ${h - 1} 5 ${h - 6}Z`;
-  const alero = gablete ? `M2 ${PICO + 2}L150 3L298 ${PICO + 2}` : `M2 2H${w - 2}`;
-  const volumen =
-    `<defs><linearGradient id="v-${nombre}"><stop offset="0" stop-color="#174C38" stop-opacity=".2"/><stop offset=".18" stop-color="#174C38" stop-opacity="0"/><stop offset=".8" stop-color="#174C38" stop-opacity="0"/><stop offset="1" stop-color="#174C38" stop-opacity=".22"/></linearGradient>
-     <clipPath id="c-${nombre}"><path d="${contorno}"/></clipPath></defs>
-     <path d="${contorno}" fill="url(#v-${nombre})"/>
-     <g clip-path="url(#c-${nombre})" fill="none" stroke="#174C38" stroke-linejoin="round"><path d="${alero}" stroke-width="44" opacity=".1"/><path d="${alero}" stroke-width="22" opacity=".14"/></g>`;
-  cara.innerHTML =
-    `<svg class="muro" viewBox="0 0 ${w} ${h}">
-       <path d="${contorno}" fill="${w > 250 ? "#FBFBF4" : "#F1F2E4"}"/>
-       ${volumen}
-       <g filter="url(#crayon)" stroke="#174C38" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-         <path d="${contorno}" fill="none"/><path d="${segunda}" fill="none" stroke-width="1.5"/>${deco}
-       </g></svg>`;
-  // en el frente solo el triángulo de arriba: abajo están las puertas y el interior
-  crearBloque("luz", { clipPath: nombre === "frente" ? "polygon(50% 0, 100% 27%, 0 27%)" : gablete ? "polygon(50% 0, 100% 27%, 100% 100%, 0 100%, 0 27%)" : "none" }, cara);
-  return cara;
-}
-
-function crearBloque(clase, estilo, padre = casa) {
-  const el = document.createElement("div");
-  el.className = clase;
-  Object.assign(el.style, estilo);
-  padre.appendChild(el);
-  return el;
-}
-
-const px = ([x, y, w, h]) => ({ left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
-
-// puerta con dos lados: afuera (adorno) y adentro (casilleros)
-function crearPuerta(lado) {
-  const izq = lado === "izquierda";
-  const puerta = crearBloque("puertaCasa " + lado, {});
-  const afuera = crearBloque("hoja afuera", {}, puerta);
-  const x = izq ? 150 : 0; // borde donde se juntan las dos puertas
-  const r = azarFijo(izq ? 5 : 8);
-  let corona = "";
-  for (let i = 0; i < 15; i++) {
-    const a = (izq ? 90 : -90) + i * 180 / 14, rad = a * Math.PI / 180;
-    const cx = x + Math.cos(rad) * 60 + r() * 3, cy = 130 + Math.sin(rad) * 60 + r() * 3;
-    for (const [d, tono] of [[-9, "url(#lapizVerde)"], [9, "#FBFBF4"]]) {
-      corona += `<path fill="${tono}" transform="translate(${cx} ${cy}) rotate(${a + 90 + d * 3.5 + r() * 12}) translate(0 ${d * 0.6})" d="M-13 0Q0 ${-9 + r()} 14 0Q0 ${9 + r()} -13 0ZM-9 0H8"/>`;
-    }
-    if (i % 3 === 1) corona += `<circle cx="${cx + r() * 4}" cy="${cy + r() * 4}" r="5" fill="url(#lapizAmarillo)"/>`;
-  }
-  afuera.innerHTML =
-    `<svg viewBox="0 0 150 360">
-       <path fill="#FBFBF4" d="M0 0H150V360H0Z"/>
-       <g filter="url(#crayon)" stroke="#174C38" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-         <path fill="none" stroke-width="4" d="${trazoRect(150, 360, azarFijo(izq ? 3 : 4), 2.5)}"/>
-         <path fill="none" stroke="#6F9676" d="${izq ? "M15 17Q80 12 137 16Q133 160 136 299Q70 303 14 298Q18 150 15 17Z" : "M13 16Q70 20 135 15Q139 150 134 300Q80 296 14 301Q10 160 13 16Z"}"/>
-         ${corona}
-         <circle cx="${izq ? 134 : 16}" cy="236" r="8" fill="url(#lapizAmarillo)"/>
-       </g></svg>`;
-  crearBloque("luz", {}, afuera);
-  return { puerta, adentro: crearBloque("hoja adentro interior", {}, puerta) };
-}
+/* ---------- casita (el dibujo 3D está en casa3d.js) ---------- */
+let casa3d = null, casaAbierta = false;
 
 function crearCasa() {
-  const caras = {};
-  for (const nombre in CARAS) casa.appendChild(caras[nombre] = crearCara(nombre));
-
-  const paneles = { centro: crearBloque("interior centro", {}, caras.frente) };
-  for (const lado of ["izquierda", "derecha"]) {
-    const { puerta, adentro } = crearPuerta(lado);
-    paneles[lado] = adentro;
-    puerta.querySelector(".afuera").addEventListener("click", () => abrirCasa(true));
+  if (!window.THREE) {
+    $("#estado").textContent = "no cargó la casita, revisa tu internet y recarga";
+    return;
   }
-
-  const angTecho = Math.atan(PICO / 150) * 180 / Math.PI;
-  for (const a of [angTecho, 180 - angTecho]) {
-    const derecha = a < 90, adentro = derecha ? -1 : 1;
-    const giro = `translateY(${-(ALTO + PICO) - 4}px) rotateZ(${a}deg) rotateX(90deg)`;
-    for (let g = 10; g > 0; g -= 2) crearBloque("techo canto", { transform: `${giro} translateZ(${adentro * g}px)` });
-    const teja = crearBloque("techo " + (derecha ? "der" : "izq"), { transform: giro });
-    teja.innerHTML = `<svg class="tejas" viewBox="0 0 214 290"><path fill="#7FA583" d="M3 4L211 3L210 287L4 286Z"/><g filter="url(#crayon)" fill="none" stroke="#174C38" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="4" d="${trazoRect(214, 290, azarFijo(a | 0), 2.5)}"/><path stroke="#2F6248" stroke-width="2.4" d="${Array.from({ length: 8 }, (_, f) => `M${22 + f * 25} 8` + "q14 12 0 23".repeat(12)).join("")}"/></g></svg><div class="liston"></div><div class="luz"></div>`;
-  }
-
-  // chimenea
-  for (const [giro, z] of [[0, 20], [90, 20], [180, 20], [-90, 20]])
-    crearBloque("chimenea", { transform: `translate3d(78px, -478px, -45px) rotateY(${giro}deg) translateZ(${z}px)` }).dataset.giro = giro;
-  crearBloque("chimenea boca", { transform: "translate3d(78px, -478px, -45px) rotateX(90deg)" });
-
-  casa.prepend(Object.assign(document.createElement("div"), { className: "sombra" }));
-
-  // base
-  const plano = { left: "-168px", top: "-132px", width: "336px", height: "264px" };
-  crearBloque("base", { ...plano, transform: "rotateX(90deg)" });
-  for (const [ancho, giro, z] of [[336, 0, 132], [264, 90, 168], [336, 180, 132], [264, -90, 168]]) {
-    crearBloque("base", { left: -ancho / 2 + "px", top: "0", width: ancho + "px", height: "26px",
-      transform: `rotateY(${giro}deg) translateZ(${z}px)`, backfaceVisibility: "hidden" });
-  }
-
-  casa.querySelectorAll(".base").forEach((b) =>
-    enmarcar(b, parseInt(b.style.width), parseInt(b.style.height), { fondo: "#C9D9BD" }));
-
-  for (const [id, panel, caja, fondo, texto, vertical] of ADORNOS) {
-    const b = crear("button", "casillero adorno" + (vertical ? " vertical" : ""), texto, paneles[panel]);
-    Object.assign(b.style, px(caja), { backgroundColor: fondo });
-    if (fondo === "#174C38") b.style.color = "#F4D98B";
-    b.dataset.extra = id;
-    b.setAttribute("aria-label", "foto " + id);
-    b.addEventListener("click", () => abrirExtra(b, id, texto));
-  }
-
-  for (const v of [...VENTANAS].sort((a, b) => a.dia - b.dia)) {
-    const celda = crearBloque("casillero", { ...px(v.caja), background: v.fondo }, paneles[v.panel]);
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "ventana";
-    b.dataset.dia = v.dia;
-    b.innerHTML = svgForma(v.forma) + `<span class="num" style="top:${v.ny}%">${v.dia}</span>`;
-    b.addEventListener("click", () => abrir(v, b));
-    celda.appendChild(b);
-  }
+  casa3d = crearCasa3D({
+    escena: $("#escena"), ventanas: VENTANAS, adornos: ADORNOS, formas: FORMAS,
+    alTocar({ puerta, dia, extra }) {
+      if (puerta) return abrirCasa(true);
+      if (dia) return abrir(VENTANAS.find((v) => v.dia === dia));
+      const [id, , , , texto] = ADORNOS.find((a) => a[0] === extra);
+      abrirExtra(id, texto);
+    },
+  });
 }
 
 function pintar() {
-  for (const b of document.querySelectorAll(".ventana")) {
-    const dia = +b.dataset.dia;
-    const estado = !disponible(dia) ? "cerrada" : abiertas.has(dia) ? "abierta" : "lista";
-    b.classList.remove("cerrada", "abierta", "lista");
-    b.classList.add(estado);
-    b.setAttribute("aria-label", `ventanita ${dia}, ${estado}`);
-  }
+  if (!casa3d) return;
   // se ilumina la que toca: la primera disponible sin abrir
   const toca = VENTANAS.map((v) => v.dia).filter((d) => disponible(d) && !abiertas.has(d)).sort((a, b) => a - b)[0];
-  for (const b of document.querySelectorAll(".ventana")) b.classList.toggle("toca", +b.dataset.dia === toca);
-  for (const b of document.querySelectorAll("button.adorno")) {
-    const { desdeDia } = EXTRAS[b.dataset.extra];
+  for (const { dia } of VENTANAS)
+    casa3d.ventana(dia, !disponible(dia) ? "cerrada" : abiertas.has(dia) ? "abierta" : "lista", dia === toca);
+  for (const [id] of ADORNOS) {
+    const { desdeDia } = EXTRAS[id];
     const libre = !desdeDia || disponible(desdeDia);
-    b.classList.toggle("cerrada", !libre);
-    b.classList.toggle("toca", libre && !extrasVistos.has(b.dataset.extra)); // brilla hasta que la abre
+    casa3d.adorno(id, !libre, libre && !extrasVistos.has(id)); // brilla hasta que la abre
   }
   const listas = VENTANAS.filter((v) => disponible(v.dia) && !abiertas.has(v.dia)).length;
   $("#estado").textContent =
@@ -267,15 +138,13 @@ function avisar(texto) {
   relojAviso = setTimeout(() => a.classList.remove("ver"), 2400);
 }
 
-function negar(boton, dia) {
-  boton.classList.remove("temblar");
-  void boton.offsetWidth;
-  boton.classList.add("temblar");
+function negar(clave, dia) {
+  casa3d.temblar(clave);
   avisar(`todavía no... se abre el ${textoFecha(fechaDe(dia))}`);
 }
 
-function abrir(v, boton) {
-  if (!disponible(v.dia)) return negar(boton, v.dia);
+function abrir(v) {
+  if (!disponible(v.dia)) return negar(v.dia, v.dia);
   mostrarDia(v, abiertas.has(v.dia), () => {
     abiertas.add(v.dia);
     guardar("abiertas", [...abiertas]);
@@ -283,9 +152,9 @@ function abrir(v, boton) {
   });
 }
 
-function abrirExtra(boton, id, texto) {
+function abrirExtra(id, texto) {
   const { desdeDia } = EXTRAS[id];
-  if (desdeDia && !disponible(desdeDia)) return negar(boton, desdeDia);
+  if (desdeDia && !disponible(desdeDia)) return negar(id, desdeDia);
   mostrarExtra(id, texto);
   extrasVistos.add(id);
   guardar("extrasVistos", [...extrasVistos]);
@@ -293,66 +162,16 @@ function abrirExtra(boton, id, texto) {
 }
 
 /* ---------- giro y apertura ---------- */
-let angulo = -28, casaAbierta = false;
-// la luz viene de la izquierda: cada lado se oscurece según hacia dónde mira
-function iluminar(giro) {
-  const luz = (cara, min = 0.74) => min + (1.02 - min) * Math.max(0, Math.cos((cara + giro + 30) * Math.PI / 180));
-  const poner = (sel, v) => casa.querySelectorAll(sel + " > .luz").forEach((e) => (e.style.opacity = Math.max(0, (1.02 - v) * 1.1).toFixed(2)));
-  for (const [nombre, a] of [["frente", 0], ["derecha", 90], ["atras", 180], ["izquierda", -90]]) poner(".cara." + nombre, luz(a));
-  poner(".hoja.afuera", luz(0));
-  poner(".techo.der", luz(90, 0.78));
-  poner(".techo.izq", luz(-90, 0.9) + 0.06);
-  casa.querySelectorAll(".chimenea[data-giro]").forEach((e) => (e.style.filter = `brightness(${luz(+e.dataset.giro, 0.65).toFixed(2)})`));
-}
-function girar() {
-  const giro = casaAbierta ? Math.round(angulo / 360) * 360 : angulo;
-  casa.style.transform = casaAbierta
-    ? `translateZ(-110px) rotateX(0deg) rotateY(${giro}deg)`
-    : `translateZ(-130px) rotateX(-11deg) rotateY(${giro}deg)`;
-  iluminar(giro);
-}
-
 function abrirCasa(abierta) {
   casaAbierta = abierta;
-  if (!abierta) angulo = Math.round(angulo / 360) * 360 - 28;
   $("#calendario").classList.toggle("abierto", abierta);
-  document.querySelectorAll(".interior").forEach((p) => (p.inert = !abierta));
   $("#abrirCasa").textContent = abierta ? "cerrar la casita" : "abrir la casita →";
-  ajustarTamano();
-  girar();
+  casa3d?.abrir(abierta);
   pintar();
 }
 $("#abrirCasa").addEventListener("click", () => abrirCasa(!casaAbierta));
-
-let inicio = null, arrastro = false;
-const escena = $("#escena");
-escena.addEventListener("pointerdown", (e) => { arrastro = false; if (!casaAbierta) inicio = { x: e.clientX, angulo }; });
-window.addEventListener("pointermove", (e) => {
-  if (!inicio) return;
-  const dx = e.clientX - inicio.x;
-  if (Math.abs(dx) > 6) arrastro = true;
-  if (!arrastro) return;
-  casa.classList.add("arrastrando");
-  angulo = inicio.angulo + dx * 0.5;
-  girar();
-});
-for (const fin of ["pointerup", "pointercancel"]) {
-  window.addEventListener(fin, () => { inicio = null; casa.classList.remove("arrastrando"); });
-}
-// si se estaba arrastrando, el clic no abre nada
-escena.addEventListener("click", (e) => { if (arrastro && e.detail) e.stopPropagation(); arrastro = false; }, true);
-
-// los botones van de pared en pared
-$("#izq").addEventListener("click", () => { angulo = (Math.ceil(angulo / 90) + 1) * 90 - 20; girar(); });
-$("#der").addEventListener("click", () => { angulo = (Math.floor((angulo + 20) / 90) - 1) * 90 - 20; girar(); });
-
-function ajustarTamano() {
-  const ancho = casaAbierta ? 620 : 420;
-  const z = Math.min(1.2, (document.documentElement.clientWidth - 6) / ancho, Math.max(window.innerHeight - 290, 330) / 590);
-  document.documentElement.style.setProperty("--zoom", z.toFixed(3));
-  $("#escala").style.width = ancho + "px";
-}
-window.addEventListener("resize", ajustarTamano);
+$("#izq").addEventListener("click", () => casa3d?.girar(1));
+$("#der").addEventListener("click", () => casa3d?.girar(-1));
 
 function estrellitas() {
   for (let i = 0; i < 10; i++) {

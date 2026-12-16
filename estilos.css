@@ -61,75 +61,9 @@ footer small { color: var(--musgo); font-size: 16px; }
 .abierto #izq, .abierto #der, .abierto footer small { display: none; }
 
 /* ---------- casita 3D ---------- */
-#escena { width: 100%; flex: 1; display: flex; justify-content: center; align-items: center; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; }
+#escena { width: 100%; max-width: 760px; height: calc(100vh - 270px); height: calc(100dvh - 270px); min-height: 340px; flex: 1 0 auto; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; }
 #escena:active { cursor: grabbing; }
-#escala { flex: none; width: 420px; height: 590px; position: relative; perspective: 1500px; zoom: var(--zoom, 1); }
-#casa { position: absolute; left: 50%; top: 526px; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3,.8,.3,1); }
-#casa.arrastrando { transition: none; }
-
-.cara { position: absolute; transform-style: flat; backface-visibility: hidden; }
-.cara > svg.muro { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-
-.liston {
-  background-color: var(--papel);
-  background-image:
-    repeating-linear-gradient(1deg, rgba(79,121,93,.5) 0 5px, transparent 5px 11px),
-    repeating-linear-gradient(92deg, rgba(79,121,93,.5) 0 5px, transparent 5px 11px);
-  border: 2px solid var(--bosque); border-radius: 2px 5px 3px 4px;
-}
-.cara .liston { position: absolute; left: 0; right: 0; bottom: 16px; height: 22px; border-width: 2px 0; }
-
-.techo { position: absolute; left: 0; top: -145px; width: 214px; height: 290px; transform-origin: 0 145px; }
-.techo.canto { background: #174C38; border-radius: 3px; }
-.chimenea { position: absolute; left: -20px; top: 0; width: 40px; height: 70px; border: 3px solid var(--bosque); background: repeating-linear-gradient(0deg, rgba(23,76,56,.35) 0 2px, transparent 2px 13px), var(--amarillo); backface-visibility: hidden; }
-.chimenea.boca { top: -20px; height: 40px; background: var(--bosque); border-color: var(--salvia); backface-visibility: visible; }
-.sombra { position: absolute; left: -280px; top: -212px; width: 560px; height: 480px; transform: rotateX(90deg); background: radial-gradient(closest-side, rgba(23,76,56,.55), rgba(23,76,56,.28) 62%, transparent); pointer-events: none; }
-.luz { transition: opacity .7s; }
-.arrastrando .luz { transition: none; }
-.tejas { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.techo .liston { position: absolute; left: 3px; right: 3px; top: 119px; height: 26px; border-width: 2px 0; }
-
-.base { position: absolute; }
-
-.luz { position: absolute; inset: 0; background: var(--bosque); opacity: 0; pointer-events: none; will-change: opacity; }
-
-/* ---------- puertas e interior ---------- */
-.puertaCasa { position: absolute; top: -360px; width: 150px; height: 360px; transform-style: preserve-3d; transition: transform 1.2s cubic-bezier(.5,0,.2,1); }
-.puertaCasa.izquierda { left: -150px; transform-origin: 0 50%; transform: translateZ(113px) rotateY(0deg); }
-.puertaCasa.derecha { left: 0; transform-origin: 100% 50%; transform: translateZ(113px) rotateY(0deg); }
-.abierto .puertaCasa.izquierda { transform: translateZ(113px) rotateY(-172deg); }
-.abierto .puertaCasa.derecha { transform: translateZ(113px) rotateY(172deg); }
-.hoja { position: absolute; inset: 0; backface-visibility: hidden; }
-.hoja.afuera { cursor: pointer; transform: translateZ(1px); }
-.hoja.afuera svg { position: absolute; inset: 0; width: 150px; height: 360px; overflow: visible; }
-.hoja.afuera .liston { position: absolute; left: 0; right: 0; bottom: 16px; height: 22px; border-width: 2px 0; }
-.hoja.adentro { transform: rotateY(180deg) translateZ(1px); }
-.interior.centro { position: absolute; left: 0; top: 130px; width: 300px; height: 360px; }
-.hoja.adentro, .interior.centro { background: var(--salvia); border: 4px solid var(--bosque); border-radius: 4px; }
-/* los casilleros se miden desde el borde exterior del panel */
-.interior.centro .casillero, .hoja.adentro .casillero { translate: -4px -4px; }
-.casillero { position: absolute; border: 2px solid var(--bosque); border-radius: 7px 5px 8px 4px; box-shadow: inset 0 4px 0 rgba(0,0,0,.14); }
-.adorno { display: grid; place-items: center; font-size: 24px; font-weight: 700; letter-spacing: 3px; }
-.adorno.vertical { writing-mode: vertical-rl; }
-
-/* ---------- ventanitas ---------- */
-.ventana { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); padding: 0; border: 0; background: none; }
-.ventana svg { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.ventana .forma { stroke: var(--bosque); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.ventana .marco { fill: none; stroke: var(--papel); stroke-width: 1.5; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
-.ventana .num { position: absolute; left: 50%; translate: -50% -50%; font-size: 28px; font-weight: 700; pointer-events: none; }
-.ventana:hover { scale: 1.08; }
-.ventana.cerrada .forma { fill: var(--salvia); }
-.ventana.cerrada .num { color: var(--bosque); opacity: .9; }
-.ventana.lista .forma { fill: var(--salvia); }
-.ventana.toca .forma { fill: var(--amarillo); }
-.adorno.cerrada { opacity: .65; }
-.adorno.toca { filter: drop-shadow(0 0 7px #ffd65c); animation: latir 1.4s ease-in-out infinite; }
-.ventana.toca { filter: drop-shadow(0 0 7px #ffd65c); animation: latir 1.4s ease-in-out infinite; }
-.ventana.abierta .forma { fill: var(--bosque); stroke: var(--amarillo); }
-.ventana.abierta .num { color: var(--amarillo); }
-.ventana.temblar { animation: temblar .4s; }
-@keyframes latir { 50% { scale: 1.1; filter: drop-shadow(0 0 14px #ffcf33) drop-shadow(0 0 5px #fff3c4); } }
+#escena canvas { display: block; }
 
 /* ---------- avisos ---------- */
 #aviso { position: fixed; left: 50%; bottom: 130px; translate: -50% 0; background: var(--papel); border: 2px solid var(--bosque); padding: 8px 20px; border-radius: 225px 15px 225px 15px / 15px 225px 15px 255px; opacity: 0; pointer-events: none; transition: opacity .25s; text-align: center; width: max-content; max-width: 90vw; z-index: 5; }
