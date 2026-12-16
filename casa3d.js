@@ -341,7 +341,7 @@ function crearCasa3D({ escena, ventanas, adornos, formas, alTocar, alGirar }) {
 
   /* ---------- cámara, giro y apertura ---------- */
   const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const est = { giro: -0.5, meta: -0.5, apertura: 0, abierta: false };
+  const est = { giro: -0.5, meta: -0.5, apertura: 0, abierta: false, alza: 0.2 };
   const temblores = new Map();
   let pendiente = false, previo = 0;
 
@@ -350,7 +350,7 @@ function crearCasa3D({ escena, ventanas, adornos, formas, alTocar, alGirar }) {
     const ancho = 440 + (640 - 440) * a, alto = 610 - 140 * a, medio = 250 - 55 * a;
     const tan = Math.tan((camara.fov * Math.PI) / 360);
     const dist = Math.max(alto / 2 / tan, ancho / 2 / (tan * camara.aspect)) + F;
-    const inclinado = 0.2 * (1 - a) + 0.02 * a;
+    const inclinado = est.alza * (1 - a) + 0.02 * a;
     camara.position.set(0, medio + Math.sin(inclinado) * dist, Math.cos(inclinado) * dist);
     camara.lookAt(0, medio, 0);
   }
@@ -417,13 +417,15 @@ function crearCasa3D({ escena, ventanas, adornos, formas, alTocar, alGirar }) {
     return golpe?.object.userData.toca ?? golpe?.object.parent.userData.toca;
   }
   let inicio = null;
-  escena.addEventListener("pointerdown", (e) => { inicio = { x: e.clientX, y: e.clientY, giro: est.meta, arrastro: false }; });
+  escena.addEventListener("pointerdown", (e) => { inicio = { x: e.clientX, y: e.clientY, giro: est.meta, alza: est.alza, arrastro: false }; });
   addEventListener("pointermove", (e) => {
     if (!inicio) return;
     const dx = e.clientX - inicio.x;
     if (Math.hypot(dx, e.clientY - inicio.y) > 8) inicio.arrastro = true;
     if (!inicio.arrastro || est.abierta) return;
     est.meta = est.giro = inicio.giro + dx * 0.0095;
+    // arrastrar hacia abajo deja verla desde arriba; hacia arriba, desde abajo
+    est.alza = Math.max(-0.45, Math.min(1.1, inicio.alza + (e.clientY - inicio.y) * 0.006));
     pedir();
   });
   addEventListener("pointerup", (e) => {
@@ -453,6 +455,7 @@ function crearCasa3D({ escena, ventanas, adornos, formas, alTocar, alGirar }) {
       est.abierta = si;
       const vuelta = Math.round(est.meta / (2 * Math.PI)) * 2 * Math.PI;
       est.meta = si ? vuelta : vuelta - 0.5;
+      est.alza = 0.2;
       medir();
       pedir();
     },

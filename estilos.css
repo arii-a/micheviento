@@ -61,7 +61,7 @@ footer small { color: var(--musgo); font-size: 16px; }
 .abierto #izq, .abierto #der, .abierto footer small { display: none; }
 
 /* ---------- casita 3D ---------- */
-#escena { width: 100%; max-width: 760px; height: calc(100vh - 270px); height: calc(100dvh - 270px); min-height: 340px; flex: 1 0 auto; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; }
+#escena { width: 100%; max-width: 760px; height: calc(100vh - 270px); height: calc(100dvh - 270px); min-height: 340px; flex: 1 0 auto; overflow: hidden; touch-action: none; cursor: grab; user-select: none; }
 #escena:active { cursor: grabbing; }
 #escena canvas { display: block; }
 
