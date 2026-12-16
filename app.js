@@ -211,9 +211,6 @@ function crearCasa() {
   casa.querySelectorAll(".base").forEach((b) =>
     enmarcar(b, parseInt(b.style.width), parseInt(b.style.height), { fondo: "#C9D9BD" }));
 
-  // borlita en cada punta del tejado: es redonda, así que se ve igual desde cualquier lado
-  for (const z of [138, -138]) crearBloque("borla", {}).dataset.z = z;
-
   for (const [id, panel, caja, fondo, texto, vertical] of ADORNOS) {
     const b = crear("button", "casillero adorno" + (vertical ? " vertical" : ""), texto, paneles[panel]);
     Object.assign(b.style, px(caja), { backgroundColor: fondo });
@@ -305,7 +302,6 @@ function iluminar(giro) {
   poner(".hoja.afuera", luz(0));
   poner(".techo.der", luz(90, 0.78));
   poner(".techo.izq", luz(-90, 0.9) + 0.06);
-  casa.querySelectorAll(".borla").forEach((e) => (e.style.transform = `translate3d(0px, -508px, ${e.dataset.z}px) rotateY(${-giro}deg)`));
   casa.querySelectorAll(".chimenea[data-giro]").forEach((e) => (e.style.filter = `brightness(${luz(+e.dataset.giro, 0.65).toFixed(2)})`));
 }
 function girar() {

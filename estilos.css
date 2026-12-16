@@ -91,7 +91,6 @@ footer small { color: var(--musgo); font-size: 16px; }
 
 .base { position: absolute; }
 
-.borla { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; border: 2.5px solid var(--bosque); background: radial-gradient(circle at 35% 30%, #FFF6D0, #F4D98B 45%, #B98D2E); pointer-events: none; }
 .luz { position: absolute; inset: 0; background: var(--bosque); opacity: 0; pointer-events: none; will-change: opacity; }
 
 /* ---------- puertas e interior ---------- */
