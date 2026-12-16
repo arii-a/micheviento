@@ -64,7 +64,7 @@ footer small { color: var(--musgo); font-size: 16px; }
 #escena { width: 100%; flex: 1; display: flex; justify-content: center; align-items: center; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; }
 #escena:active { cursor: grabbing; }
 #escala { flex: none; width: 420px; height: 590px; position: relative; perspective: 1500px; zoom: var(--zoom, 1); }
-#casa { position: absolute; left: 50%; top: 556px; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3,.8,.3,1); }
+#casa { position: absolute; left: 50%; top: 526px; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3,.8,.3,1); }
 #casa.arrastrando { transition: none; }
 
 .cara { position: absolute; transform-style: flat; backface-visibility: hidden; }
@@ -79,7 +79,12 @@ footer small { color: var(--musgo); font-size: 16px; }
 }
 .cara .liston { position: absolute; left: 0; right: 0; bottom: 16px; height: 22px; border-width: 2px 0; }
 
-.techo { position: absolute; left: 0; top: -132px; width: 214px; height: 264px; transform-origin: 0 132px; }
+.techo { position: absolute; left: 0; top: -145px; width: 214px; height: 290px; transform-origin: 0 145px; }
+.techo.canto { background: #174C38; border-radius: 3px; }
+.chimenea { position: absolute; left: -20px; top: 0; width: 40px; height: 70px; border: 3px solid var(--bosque); background: repeating-linear-gradient(0deg, rgba(23,76,56,.35) 0 2px, transparent 2px 13px), var(--amarillo); backface-visibility: hidden; }
+.chimenea.boca { top: -20px; height: 40px; background: var(--bosque); border-color: var(--salvia); backface-visibility: visible; }
+.sombra { position: absolute; left: -280px; top: -212px; width: 560px; height: 480px; transform: rotateX(90deg); background: radial-gradient(closest-side, rgba(23,76,56,.55), rgba(23,76,56,.28) 62%, transparent); pointer-events: none; }
+.cara, .hoja.afuera { transition: filter .7s; }
 .tejas { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .techo .liston { position: absolute; left: 3px; right: 3px; top: 119px; height: 26px; border-width: 2px 0; }
 

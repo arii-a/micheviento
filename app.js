@@ -116,9 +116,16 @@ function crearCara(nombre) {
     nombre === "atras" ? vidrio(150, 88, 30) + marco(45, 200) + marco(195, 200) :
     marco(80, 110);
   const segunda = gablete ? `M5 ${PICO + 6}Q70 66 151 7Q232 70 295 ${PICO}L294 ${h - 6}Q150 ${h - 1} 7 ${h - 5}Z` : `M6 5Q${w / 2} 1 ${w - 5} 6L${w - 6} ${h - 5}Q${w / 2} ${h - 1} 5 ${h - 6}Z`;
+  const alero = gablete ? `M2 ${PICO + 2}L150 3L298 ${PICO + 2}` : `M2 2H${w - 2}`;
+  const volumen =
+    `<defs><linearGradient id="v-${nombre}"><stop offset="0" stop-color="#174C38" stop-opacity=".2"/><stop offset=".18" stop-color="#174C38" stop-opacity="0"/><stop offset=".8" stop-color="#174C38" stop-opacity="0"/><stop offset="1" stop-color="#174C38" stop-opacity=".22"/></linearGradient>
+     <clipPath id="c-${nombre}"><path d="${contorno}"/></clipPath></defs>
+     <path d="${contorno}" fill="url(#v-${nombre})"/>
+     <g clip-path="url(#c-${nombre})" fill="none" stroke="#174C38" stroke-linejoin="round"><path d="${alero}" stroke-width="44" opacity=".1"/><path d="${alero}" stroke-width="22" opacity=".14"/></g>`;
   cara.innerHTML =
     `<svg class="muro" viewBox="0 0 ${w} ${h}">
        <path d="${contorno}" fill="${w > 250 ? "#FBFBF4" : "#F1F2E4"}"/>
+       ${volumen}
        <g filter="url(#crayon)" stroke="#174C38" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
          <path d="${contorno}" fill="none"/><path d="${segunda}" fill="none" stroke-width="1.5"/>${deco}
        </g></svg>` + (nombre === "frente" ? "" : '<div class="liston"></div>');
@@ -176,9 +183,19 @@ function crearCasa() {
 
   const angTecho = Math.atan(PICO / 150) * 180 / Math.PI;
   for (const a of [angTecho, 180 - angTecho]) {
-    crearBloque("techo", { transform: `translateY(${-(ALTO + PICO) - 4}px) rotateZ(${a}deg) rotateX(90deg)` })
-      .innerHTML = `<svg class="tejas" viewBox="0 0 214 264"><path fill="#FBFBF4" d="M3 4L211 3L210 261L4 260Z"/><g filter="url(#crayon)" fill="none" stroke="#174C38" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="4" d="${trazoRect(214, 264, azarFijo(a | 0), 2.5)}"/><path stroke="#9DBD96" stroke-width="2" d="${Array.from({ length: 8 }, (_, f) => `M${22 + f * 25} 8` + "q14 12 0 23".repeat(11)).join("")}"/></g></svg><div class="liston"></div>`;
+    const derecha = a < 90, adentro = derecha ? -1 : 1;
+    const giro = `translateY(${-(ALTO + PICO) - 4}px) rotateZ(${a}deg) rotateX(90deg)`;
+    for (let g = 10; g > 0; g -= 2) crearBloque("techo canto", { transform: `${giro} translateZ(${adentro * g}px)` });
+    const teja = crearBloque("techo " + (derecha ? "der" : "izq"), { transform: giro });
+    teja.innerHTML = `<svg class="tejas" viewBox="0 0 214 290"><path fill="#7FA583" d="M3 4L211 3L210 287L4 286Z"/><g filter="url(#crayon)" fill="none" stroke="#174C38" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="4" d="${trazoRect(214, 290, azarFijo(a | 0), 2.5)}"/><path stroke="#2F6248" stroke-width="2.4" d="${Array.from({ length: 8 }, (_, f) => `M${22 + f * 25} 8` + "q14 12 0 23".repeat(12)).join("")}"/></g></svg><div class="liston"></div>`;
   }
+
+  // chimenea
+  for (const [giro, z] of [[0, 20], [90, 20], [180, 20], [-90, 20]])
+    crearBloque("chimenea", { transform: `translate3d(78px, -478px, -45px) rotateY(${giro}deg) translateZ(${z}px)` }).dataset.giro = giro;
+  crearBloque("chimenea boca", { transform: "translate3d(78px, -478px, -45px) rotateX(90deg)" });
+
+  casa.prepend(Object.assign(document.createElement("div"), { className: "sombra" }));
 
   // base
   const plano = { left: "-168px", top: "-132px", width: "336px", height: "264px" };
@@ -192,11 +209,11 @@ function crearCasa() {
     enmarcar(b, parseInt(b.style.width), parseInt(b.style.height), { fondo: "#C9D9BD" }));
 
   // lazo sobre el tejado, al frente y atrás
-  for (const z of [130, -130]) {
+  for (const z of [145, -145]) {
     const lazo = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     lazo.setAttribute("class", "lazo");
     lazo.setAttribute("viewBox", "0 0 110 75");
-    lazo.style.transform = `rotateY(${z > 0 ? 0 : 180}deg) translateZ(130px)`;
+    lazo.style.transform = `rotateY(${z > 0 ? 0 : 180}deg) translateZ(145px)`;
     lazo.style.backfaceVisibility = "hidden";
     lazo.innerHTML = `<g filter="url(#crayon)" fill="url(#lapizAmarillo)" stroke="#174C38" stroke-width="3" stroke-linejoin="round">
       <path d="M55 40C35 8 4 12 10 32C15 49 40 45 55 40Z"/><path d="M55 40C75 8 106 12 100 32C95 49 70 45 55 40Z"/>
@@ -287,9 +304,23 @@ function abrirExtra(boton, id, texto) {
 
 /* ---------- giro y apertura ---------- */
 let angulo = -28, casaAbierta = false;
-const girar = () => (casa.style.transform = casaAbierta
-  ? `translateZ(-110px) rotateX(0deg) rotateY(${Math.round(angulo / 360) * 360}deg)`
-  : `translateZ(-60px) rotateX(-9deg) rotateY(${angulo}deg)`);
+// la luz viene de la izquierda: cada lado se oscurece según hacia dónde mira
+function iluminar(giro) {
+  const luz = (cara, min = 0.74) => min + (1.02 - min) * Math.max(0, Math.cos((cara + giro + 30) * Math.PI / 180));
+  const poner = (sel, v) => casa.querySelectorAll(sel).forEach((e) => (e.style.filter = `brightness(${v.toFixed(2)})`));
+  for (const [nombre, a] of [["frente", 0], ["derecha", 90], ["atras", 180], ["izquierda", -90]]) poner(".cara." + nombre, luz(a));
+  poner(".hoja.afuera", luz(0));
+  poner(".techo.der", luz(90, 0.78));
+  poner(".techo.izq", luz(-90, 0.9) + 0.06);
+  casa.querySelectorAll(".chimenea[data-giro]").forEach((e) => (e.style.filter = `brightness(${luz(+e.dataset.giro, 0.65).toFixed(2)})`));
+}
+function girar() {
+  const giro = casaAbierta ? Math.round(angulo / 360) * 360 : angulo;
+  casa.style.transform = casaAbierta
+    ? `translateZ(-110px) rotateX(0deg) rotateY(${giro}deg)`
+    : `translateZ(-130px) rotateX(-11deg) rotateY(${giro}deg)`;
+  iluminar(giro);
+}
 
 function abrirCasa(abierta) {
   casaAbierta = abierta;
